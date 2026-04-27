@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+PyMuPDF
+google-generativeai
+faiss-cpu
+rank_bm25
+numpy
+python-dotenv
+pydantic
