@@ -1,19 +1,21 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_URL = 'http://localhost:8000';
+const API_URL = "https://multidoc-rag-system.onrender.com";
 
 export const uploadFiles = async (files, onProgress) => {
     const formData = new FormData();
     for (let i = 0; i < files.length; i++) {
-        formData.append('files', files[i]);
+        formData.append("files", files[i]);
     }
 
     const response = await axios.post(`${API_URL}/upload`, formData, {
         headers: {
-            'Content-Type': 'multipart/form-data',
+            "Content-Type": "multipart/form-data",
         },
         onUploadProgress: (progressEvent) => {
-            const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            const percentCompleted = Math.round(
+                (progressEvent.loaded * 100) / progressEvent.total,
+            );
             if (onProgress) onProgress(percentCompleted);
         },
     });
@@ -21,12 +23,19 @@ export const uploadFiles = async (files, onProgress) => {
     return response.data;
 };
 
-export const streamChat = async (query, history, onChunk, onSources, onError, onDone) => {
+export const streamChat = async (
+    query,
+    history,
+    onChunk,
+    onSources,
+    onError,
+    onDone,
+) => {
     try {
         const response = await fetch(`${API_URL}/chat`, {
-            method: 'POST',
+            method: "POST",
             headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
             },
             body: JSON.stringify({ query, history }),
         });
@@ -37,8 +46,8 @@ export const streamChat = async (query, history, onChunk, onSources, onError, on
 
         const reader = response.body.getReader();
         console.log(reader);
-        console.log(response)
-        const decoder = new TextDecoder('utf-8');
+        console.log(response);
+        const decoder = new TextDecoder("utf-8");
 
         while (true) {
             const { value, done } = await reader.read();
@@ -48,12 +57,12 @@ export const streamChat = async (query, history, onChunk, onSources, onError, on
             }
 
             const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split('\n');
-            
+            const lines = chunk.split("\n");
+
             for (const line of lines) {
-                if (line.startsWith('data: ')) {
-                    const dataStr = line.replace('data: ', '').trim();
-                    if (dataStr === '[DONE]') {
+                if (line.startsWith("data: ")) {
+                    const dataStr = line.replace("data: ", "").trim();
+                    if (dataStr === "[DONE]") {
                         if (onDone) onDone();
                         return;
                     }
@@ -66,7 +75,7 @@ export const streamChat = async (query, history, onChunk, onSources, onError, on
                                 onSources(data.sources);
                             }
                         } catch (e) {
-                            console.error('Error parsing SSE data', e);
+                            console.error("Error parsing SSE data", e);
                         }
                     }
                 }
