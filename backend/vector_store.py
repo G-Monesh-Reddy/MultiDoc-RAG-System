@@ -1,12 +1,14 @@
+from urllib import response
+
 import faiss
 import numpy as np
 from rank_bm25 import BM25Okapi
-import google.generativeai as genai
+from google import genai
 from config import GOOGLE_API_KEY
 
 # 🔑 Configure Gemini
 if GOOGLE_API_KEY:
-    genai.configure(api_key=GOOGLE_API_KEY)
+    client = genai.Client(api_key=GOOGLE_API_KEY)
 else:
     raise Exception("GOOGLE_API_KEY not found")
 
@@ -29,11 +31,12 @@ class HybridVectorStore:
     # 🔥 SINGLE embedding
     def get_embedding(self, text: str) -> np.ndarray:
         try:
-            response = genai.embed_content(
-                model="models/gemini-embedding-001",  # ✅ correct model
-                content=text
+            response = client.models.embed_content(
+            model="gemini-embedding-001",
+            contents=text
             )
-            return np.array(response["embedding"], dtype="float32")
+
+            return np.array(response.embeddings[0].values, dtype="float32")
 
         except Exception as e:
             print(f"[ERROR] Embedding failed: {e}")

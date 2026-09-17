@@ -2,7 +2,7 @@ fastapi
 uvicorn
 python-multipart
 PyMuPDF
-google-generativeai
+google-genai
 faiss-cpu
 rank_bm25
 numpy

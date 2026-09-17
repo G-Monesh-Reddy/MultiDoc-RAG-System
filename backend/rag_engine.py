@@ -1,13 +1,16 @@
 import json
-import google.generativeai as genai
+from urllib import response
+from google import genai
 from typing import AsyncGenerator
+from config import GOOGLE_API_KEY
 from vector_store import vector_store
 
 
 class RAGEngine:
     def __init__(self):
         # Gemini model
-        self.model = genai.GenerativeModel("models/gemini-2.5-flash")
+        self.client = genai.Client(api_key=GOOGLE_API_KEY)
+        self.model = "gemini-2.5-flash"
 
     # 🔥 Query Rewrite with safe fallback
     def rewrite_query(self, query: str, history: list[dict]) -> str:
@@ -29,7 +32,12 @@ User Query: {query}
 Standalone Query:"""
 
         try:
-            response = self.model.generate_content(prompt)
+            response = self.client.models.generate_content(
+            model=self.model,
+            contents=prompt
+            )
+
+
             rewritten = response.text.strip()
             return rewritten if rewritten else query
 
@@ -89,7 +97,10 @@ Question:
 Answer:"""
 
             # 5. Generate streaming response
-            response = self.model.generate_content(prompt, stream=True)
+            response = self.client.models.generate_content_stream(
+                model=self.model,
+                contents=prompt
+            )
 
             for chunk in response:
                 if chunk.text:
